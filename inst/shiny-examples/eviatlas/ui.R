@@ -206,7 +206,8 @@ body <- dashboardBody(
                            column(2, 
                                   #uiOutput("atlas_filter"),
                                   uiOutput("atlas_color_by"),
-                                  uiOutput("atlas_selectmap")
+                                  uiOutput("atlas_selectmap"),
+                                  uiOutput("atlas_control"),
                            ),
                            column(2, 
                                   uiOutput("cluster_columns"),

@@ -288,6 +288,21 @@ shinyServer(
         )
       )
     })
+    
+    
+    output$atlas_control <- renderUI({
+      req(data_internal$raw)
+      
+      div(
+        title = "Select variable to toggle on and off",
+        selectInput(
+          inputId = "atlas_contol",
+          label = "Add control panel",
+          choices = c("", colnames(data_active())),
+          selected = ""
+        )
+      )
+    })
       
     # BARPLOT
     output$barplot_selector <- renderUI({
@@ -565,6 +580,35 @@ shinyServer(
                                   layerId = "atlas_basemap", options = providerTileOptions(noWrap=TRUE))
       
     })
+    
+    # observeEvent(input$atlas_control,{
+    #   leafletProxy("map") %>%
+    #     addCircleMarkers(
+    #       data = point_data |>  filter(Category == "Bird"),
+    #       lng = ~Longitude, lat = ~Latitude, color = "red", radius = 5,
+    #       popup = ~paste("<b>Site:</b>", Name, "<br><b>Category:</b>", Category),
+    #       group = "Bird"
+    #     ) |> 
+    #     addCircleMarkers(
+    #       data = point_data |>  filter(Category == "Mammal"),
+    #       lng = ~Longitude, lat = ~Latitude, color = "blue", radius = 5,
+    #       popup = ~paste("<b>Site:</b>", Name, "<br><b>Category:</b>", Category),
+    #       group = "Mammal"
+    #     ) |> 
+    #     addCircleMarkers(
+    #       data = point_data |>  filter(Category == "Reptile"),
+    #       lng = ~Longitude, lat = ~Latitude, color = "green", radius = 5,
+    #       popup = ~paste("<b>Site:</b>", Name, "<br><b>Category:</b>", Category),
+    #       group = "Reptile"
+    #     ) |> 
+    #     
+    #     # Add layer control checkboxes
+    #     addLayersControl(
+    #       overlayGroups = c("Bird", "Mammal", "Reptile"),
+    #       options = layersControlOptions(collapsed = FALSE)
+    #     )
+    #   
+    # })
 
     atlas_for_saving <- reactive({
       # This is redundant to everything in the app, but the is best solution I could find
