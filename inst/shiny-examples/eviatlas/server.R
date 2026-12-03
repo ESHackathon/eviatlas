@@ -39,17 +39,17 @@ max_file_size_mb <- 100
 options(shiny.maxRequestSize = max_file_size_mb*1024^2)
 
 shinyServer(
-
+  
   function(input, output, session){
-
+    
     data_internal <- reactiveValues(
       raw = NULL,
       cols = NULL,
       short_cols = NULL#,
       #filtered = NULL
     )
-
-
+    
+    
     # DATA TAB
     # if no data are available but input$sample_or_real == 'sample', show intro text
     output$start_text <- renderPrint({
@@ -79,7 +79,7 @@ shinyServer(
         file = input$sysmapdata_upload$datapath,
         header = input$header,
         sep = input$sep,
-        dec = input$dec, 
+        dec = if (is.null(input$dec)) "." else input$dec, 
         quote = input$quote,
         fileEncoding = input$upload_encoding,
         stringsAsFactors = F)
@@ -99,7 +99,7 @@ shinyServer(
         paste(tempdirname,
               shpdf$name[grep(pattern = "*.shp$", shpdf$name)],
               sep="/")
-        )
+      )
       
       #data_internal$filtered <- data_internal$raw #instantiate filtered table with raw values
     })
@@ -109,14 +109,14 @@ shinyServer(
       
       #dataset_gateway <- (!is.null(input$map_filtered_select))
       #d_out <- if (dataset_gateway && input$map_filtered_select == TRUE) {
-       # data_internal$filtered
+      # data_internal$filtered
       #} else {
       d_out <-data_internal$raw
-       # }
+      # }
       
-     # d_out
+      # d_out
     })
-
+    
     # if user switches to internal data, clear in-app data
     observeEvent(input$sample_or_real, {
       if(input$sample_or_real == "sample"){
@@ -127,7 +127,7 @@ shinyServer(
         #data_internal$filtered <- NULL
       }
     })
-
+    
     # give an outline of what that dataset contains
     output$data_summary <- renderPrint({
       if(!is.null(data_internal$raw)){
@@ -141,7 +141,7 @@ shinyServer(
         ))
       }
     })
-
+    
     # FILTER TAB
     # output$filter_selector <- renderUI({
     #   req(data_internal$raw)        
@@ -155,7 +155,7 @@ shinyServer(
     #     multiple = T
     #   )
     # })
-
+    
     # output$go_button <- renderUI({
     #   if(!is.null(data_internal$raw)){
     #       actionButton("go_subset", "Apply Filter")
@@ -170,7 +170,7 @@ shinyServer(
     # })
     
     ##### begin dynamic filter #####
-
+    
     # fields <- reactive({
     #   c(colnames(data_internal$raw))
     # })
@@ -179,7 +179,7 @@ shinyServer(
     #   filter_conditions <- quos(...)
     #   df %>% dplyr::filter(!!!filter_conditions)
     # }
-
+    
     # # filter on 1 column
     # filter1_by <- function(df, fcol1, fv1) {
     # filter_var1 <- dplyr::quo(fcol1)
@@ -313,7 +313,7 @@ shinyServer(
     # output$filter3choice <- renderUI(
     #   selectizeInput("filter3val", "Select filter 3 condition:", choices = choicevec3(), multiple = TRUE)
     # )
-        
+    
     ##### end dynamic filter ####
     
     output$filtered_table <- DT::renderDataTable(
@@ -335,9 +335,9 @@ shinyServer(
                                        "return type === 'display' && data.length > 50 ?",
                                        "'<span title=\"' + data + '\">' + data.substr(0, 30) + '...</span>' : data;",
                                        "}")
-                                     ))),
+                                   ))),
                     class="display"
-                    ),
+      ),
       server = F)
     
     # # download the filtered data
@@ -390,7 +390,7 @@ shinyServer(
     #     )
     #   )
     # })
-
+    
     output$atlas_link_popup <- renderUI({
       req(input$sample_or_real != "shapefile") #does not work for shapefiles currently
       
@@ -403,24 +403,24 @@ shinyServer(
           selected = ""
         )
       )
-
+      
     })
     
     
     output$atlas_selectmap <- renderUI({                                       
-            req(data_internal$raw)
+      req(data_internal$raw)
       
-            div(
-              title = "You can change the default basemap to highlight different geographical features or change the language of map labels",
-              selectInput(
-                inputId = "map_basemap_select",
-                label = "Select Basemap",
-                choices = c("OpenStreetMap", "OpenTopoMap", "Stamen.TonerLite", "Esri.WorldStreetMap"),
-                selected = "OpenStreetMap"
-                )
-              )
-            })
-
+      div(
+        title = "You can change the default basemap to highlight different geographical features or change the language of map labels",
+        selectInput(
+          inputId = "map_basemap_select",
+          label = "Select Basemap",
+          choices = c("OpenStreetMap", "OpenTopoMap", "Stamen.TonerLite", "Esri.WorldStreetMap"),
+          selected = "OpenStreetMap"
+        )
+      )
+    })
+    
     
     output$atlas_popups <- renderUI({
       # req(data_internal$raw)
@@ -436,7 +436,7 @@ shinyServer(
         )
       )
     })
-
+    
     output$cluster_columns <- renderUI({
       req(data_internal$raw)
       req(input$sample_or_real != "shapefile") #does not work for shapefiles currently
@@ -457,13 +457,13 @@ shinyServer(
       
       div(
         title = "Adjust cluster sensitivity. Higher numbers correspond to smaller distances",
-          shinyWidgets::noUiSliderInput(
-            inputId = "cluster_size_select",
-            label = "Cluster Sensitivity",
-            value = 4,
-            step = 1,
-            min = 4,
-            max = 16)
+        shinyWidgets::noUiSliderInput(
+          inputId = "cluster_size_select",
+          label = "Cluster Sensitivity",
+          value = 4,
+          step = 1,
+          min = 4,
+          max = 16)
       )
     })
     
@@ -481,7 +481,7 @@ shinyServer(
         )
       )
     })
-      
+    
     
     # observeEvent(input$map_filtered_select, {
     #   # Change values for map inputs whenever button is toggled
@@ -512,7 +512,7 @@ shinyServer(
     # BARPLOT
     output$barplot_selector <- renderUI({
       req(data_internal$raw)
-    
+      
       selectInput(
         inputId = "select_timetrend_col",
         label = "Select variable 1",
@@ -520,7 +520,7 @@ shinyServer(
         selected = ""
       )
     })
-
+    
     # Location Frequency Plot
     output$location_plot_selector <- renderUI({
       req(data_internal$raw)
@@ -532,7 +532,7 @@ shinyServer(
         selected = ""
       )
     })
-
+    
     ## HEATMAP
     output$heatmap_selector <- renderUI({
       req(data_internal$raw)
@@ -565,7 +565,7 @@ shinyServer(
         )
       )
     })
-
+    
     #geom_bar rather than geom_histogram so that non-continous variables can be plotted
     gen_time_trend_plot <- reactive({
       GenTimeTrend(data_active(), input$select_timetrend_col)
@@ -580,22 +580,22 @@ shinyServer(
       req(input$select_timetrend_col)
       gen_time_trend_plot()
     })
-
+    
     output$plot2 <- renderPlot({
       req(input$select_loc_col)
       gen_location_trend_plot()
     })
     
     output$save_plot_1 <- downloadHandler(
-          filename = 'eviatlas1.png',
-          content = function(file) {
-            device <- function(..., width, height) {
-              grDevices::png(..., width = width, height = height,
-                             res = 300, units = "in")
-            }
-            ggsave(file, plot = gen_time_trend_plot(), device = device)
-          }
-        )
+      filename = 'eviatlas1.png',
+      content = function(file) {
+        device <- function(..., width, height) {
+          grDevices::png(..., width = width, height = height,
+                         res = 300, units = "in")
+        }
+        ggsave(file, plot = gen_time_trend_plot(), device = device)
+      }
+    )
     
     output$save_plot_2 <- downloadHandler(
       filename = 'eviatlas2.png',
@@ -617,7 +617,7 @@ shinyServer(
       req(input$heat_select_y)
       gen_heatmap()
     })
-
+    
     output$heat_x_axis <- renderPrint({ input$heat_select_x })
     output$heat_y_axis <- renderPrint({ input$heat_select_y })
     
@@ -676,11 +676,12 @@ shinyServer(
         sys_map(data_active() )
       }
     })
-
+    
     output$map <- renderLeaflet({
       generate_systematic_map() %>%
         onRender(
           "function(el, x) {
+            if (typeof L.easyPrint !== 'function') return;
             L.easyPrint({
               sizeModes: ['Current', 'A4Landscape', 'A4Portrait'],
               filename: 'EviAtlasMap',
@@ -691,8 +692,6 @@ shinyServer(
         )
     })
     
-    cluster_level <- reactive({input$cluster_size_select})
-    
     popup_string <- reactive({
       popup_string <- ''
       #TODO: Vectorize this
@@ -700,8 +699,8 @@ shinyServer(
         popup_string = paste0(
           popup_string, "<strong>", popup, '</strong>: ',
           str_replace_all(str_wrap(data_active()[[popup]]), coll("\n"), "<br/>"), "<br/>"
-          )
-        }
+        )
+      }
       popup_string
     })
     
@@ -715,25 +714,45 @@ shinyServer(
     })
     
     cluster_options <- reactive({
-      if_else(input$map_cluster_select,
-             parse(text=paste0('markerClusterOptions(freezeAtZoom = ', 
-                               input$cluster_size_select, ",spiderfyDistanceMultiplier=2" ,')')),
-             NULL)
-
+      if (isTRUE(input$map_cluster_select)) {
+        req(input$cluster_size_select)
+        markerClusterOptions(
+          freezeAtZoom = input$cluster_size_select,
+          spiderfyDistanceMultiplier = 2
+        )
+      }
+    })
+    
+    map_coordinates <- reactive({
+      req(input$sample_or_real != "shapefile",
+          input$map_lat_select, input$map_lng_select)
+      data <- data_active()
+      req(all(c(input$map_lat_select, input$map_lng_select) %in% names(data)))
+      
+      lat <- suppressWarnings(as.numeric(as.character(data[[input$map_lat_select]])))
+      lng <- suppressWarnings(as.numeric(as.character(data[[input$map_lng_select]])))
+      lat[!is.finite(lat) | abs(lat) > 90] <- NA_real_
+      lng[!is.finite(lng) | abs(lng) > 180] <- NA_real_
+      list(lat = lat, lng = lng)
+    })
+    
+    output$map_coordinate_status <- renderText({
+      coordinates <- map_coordinates()
+      if (!any(complete.cases(coordinates$lat, coordinates$lng))) {
+        "No rows have a valid latitude and longitude pair. Check the selected columns and CSV settings. Use decimal degrees."
+      }
     })
     
     observe({
       req(!is.null(input$atlas_color_by_select)) #could be anything in the evidence atlas pane
       req(input$sample_or_real != 'shapefile') #shapefiles are handled differently, so they have their own section
-
+      
+      req(!is.null(input$map_link_select), input$atlas_radius_select, input$nonplotted)
       radiusby <- input$atlas_radius_select
-
-      lat_plotted <- 
-        as.numeric(unlist(data_active() %>%
-                            dplyr::select(input$map_lat_select)))
-      lng_plotted <- 
-        as.numeric(unlist(data_active() %>%
-                            dplyr::select(input$map_lng_select)))
+      
+      coordinates <- map_coordinates()
+      lat_plotted <- coordinates$lat
+      lng_plotted <- coordinates$lng
       
       # replace missing lat/long with standard locations chosen by 'nonplotted' input
       if(input$nonplotted == 'Not plotted'){
@@ -742,7 +761,7 @@ shinyServer(
       } else if(input$nonplotted == 'mid Atlantic'){
         lat_plotted[is.na(lat_plotted)] <- 0
         lng_plotted[is.na(lng_plotted)] <- -20
-        } else if(input$nonplotted == 'south Pacific'){
+      } else if(input$nonplotted == 'south Pacific'){
         lat_plotted[is.na(lat_plotted)] <- -65
         lng_plotted[is.na(lng_plotted)] <- -124
       } else if(input$nonplotted == 'mid Pacific'){
@@ -755,7 +774,7 @@ shinyServer(
         lat_plotted[is.na(lat_plotted)] <- 75
         lng_plotted[is.na(lng_plotted)] <- -40
       }
-
+      
       if (input$atlas_color_by_select != "") {
         color_user <- input$atlas_color_by_select
         factpal <- colorFactor(RColorBrewer::brewer.pal(9, 'Set1'), 
@@ -785,20 +804,20 @@ shinyServer(
       }
       
       leafletProxy("map", data = data_active()) %>%
-          leaflet::clearMarkers() %>%
-          leaflet::clearMarkerClusters() %>%
-          leaflet::addCircleMarkers(lat = ~lat_plotted, lng = ~lng_plotted,
-                                    popup = ~paste(popup_string(), atlas_point_links()),
-                                    popupOptions = popupOptions(maxWidth = 500,
-                                                                maxHeight = 200),
-                                    radius = ~as.numeric(radiusby * 3),
-                                    color = colorby,
-                                    stroke = FALSE, fillOpacity = 0.7,
-                                    label = ~lapply(popup_string(), shiny::HTML),
-                                    clusterOptions = eval(cluster_options())
-                                    )
-        
-      })
+        leaflet::clearMarkers() %>%
+        leaflet::clearMarkerClusters() %>%
+        leaflet::addCircleMarkers(lat = ~lat_plotted, lng = ~lng_plotted,
+                                  popup = ~paste(popup_string(), atlas_point_links()),
+                                  popupOptions = popupOptions(maxWidth = 500,
+                                                              maxHeight = 200),
+                                  radius = ~as.numeric(radiusby * 3),
+                                  color = colorby,
+                                  stroke = FALSE, fillOpacity = 0.7,
+                                  label = ~lapply(popup_string(), shiny::HTML),
+                                  clusterOptions = cluster_options()
+        )
+      
+    })
     
     observeEvent(input$map_title_select, {
       
@@ -818,28 +837,28 @@ shinyServer(
                                   layerId = "atlas_basemap", options = providerTileOptions(noWrap=TRUE))
       
     })
-
+    
     atlas_for_saving <- reactive({
       # This is redundant to everything in the app, but the is best solution I could find
       # for saving a map that's been heavily edited with leafletProxy
       if(input$sample_or_real == 'shapefile') {
         if(input$map_basemap_select=="OpenStreetMap"){
-        return(
-          sys_map_shapefile(data_active(), 
-                            popups = popup_string()) %>%
-          setView(
-            lng = input$map_center$lng,
-            lat = input$map_center$lat,
-            zoom = input$map_zoom
-          ) %>%
-          leaflet::addControl(
-            input$map_title_select,
-            position = "topleft",
-            className = "map-title",
-            layerId = "atlas_title"
-          ) %>%
-          leaflet::addTiles()
-        )}
+          return(
+            sys_map_shapefile(data_active(), 
+                              popups = popup_string()) %>%
+              setView(
+                lng = input$map_center$lng,
+                lat = input$map_center$lat,
+                zoom = input$map_zoom
+              ) %>%
+              leaflet::addControl(
+                input$map_title_select,
+                position = "topleft",
+                className = "map-title",
+                layerId = "atlas_title"
+              ) %>%
+              leaflet::addTiles()
+          )}
         else{
           return(
             sys_map_shapefile(data_active(), 
@@ -860,17 +879,14 @@ shinyServer(
           )
           
         }
-          
+        
       } # end shapefile
       
       radiusby <- input$atlas_radius_select
       
-      lat_plotted <- 
-        as.numeric(unlist(data_active() %>% 
-                            dplyr::select(input$map_lat_select)))
-      lng_plotted <- 
-        as.numeric(unlist(data_active() %>% 
-                            dplyr::select(input$map_lng_select)))
+      coordinates <- map_coordinates()
+      lat_plotted <- coordinates$lat
+      lng_plotted <- coordinates$lng
       
       # replace missing lat/long with standard locations chosen by 'nonplotted' input
       if(input$nonplotted == 'mid Atlantic'){
@@ -904,60 +920,60 @@ shinyServer(
       
       #if points are coloured then legend is needed
       if(input$map_basemap_select=="OpenStreetMap"){
-      if (input$atlas_color_by_select != "") {
-        # call the foundational Leaflet map
-      generate_systematic_map() %>%
-        # store the view based on UI
-        setView(
-          lng = input$map_center$lng,
-          lat = input$map_center$lat,
-          zoom = input$map_zoom
-        ) %>%
-        leaflet::addControl(input$map_title_select, 
-                            position = "topleft", 
-                            className="map-title",
-                            layerId = "atlas_title") %>%
-        leaflet::addTiles() %>%
-        leaflet::addCircleMarkers(lat = ~lat_plotted, lng = ~lng_plotted,
-                                  popup = ~paste(popup_string(), atlas_point_links()),
-                                  radius = ~as.numeric(radiusby * 3),
-                                  color = colorby,
-                                  stroke = FALSE, fillOpacity = 0.7,
-                                  label = ~popup_string() %>% lapply(shiny::HTML),
-                                  clusterOptions = eval(cluster_options())
-        ) %>% 
-        leaflet::addLegend(
-            title = stringr::str_to_title(stringr::str_replace_all(color_user, "\\.", " ")),
-            position = 'topright',
-            pal = factpal,
-            values = data_active()[, color_user],
-            layerId = "color_by_legend",
-            group = "legend",
-            na.label = "None",
-            opacity = .8)
-      } else { #if no legend needed...
-        # call the foundational Leaflet map
-        generate_systematic_map() %>%
-          # store the view based on UI
-          setView(
-            lng = input$map_center$lng,
-            lat = input$map_center$lat,
-            zoom = input$map_zoom
-          ) %>%
-          leaflet::addControl(input$map_title_select, 
-                              position = "topleft", 
-                              className="map-title",
-                              layerId = "atlas_title") %>%
-          leaflet::addTiles() %>%
-          leaflet::addCircleMarkers(lat = ~lat_plotted, lng = ~lng_plotted,
-                                    popup = ~paste(popup_string(), atlas_point_links()),
-                                    radius = ~as.numeric(radiusby * 3),
-                                    color = colorby,
-                                    stroke = FALSE, fillOpacity = 0.7,
-                                    label = ~popup_string() %>% lapply(shiny::HTML),
-                                    clusterOptions = eval(cluster_options())
-          )
-      }
+        if (input$atlas_color_by_select != "") {
+          # call the foundational Leaflet map
+          generate_systematic_map() %>%
+            # store the view based on UI
+            setView(
+              lng = input$map_center$lng,
+              lat = input$map_center$lat,
+              zoom = input$map_zoom
+            ) %>%
+            leaflet::addControl(input$map_title_select, 
+                                position = "topleft", 
+                                className="map-title",
+                                layerId = "atlas_title") %>%
+            leaflet::addTiles() %>%
+            leaflet::addCircleMarkers(lat = ~lat_plotted, lng = ~lng_plotted,
+                                      popup = ~paste(popup_string(), atlas_point_links()),
+                                      radius = ~as.numeric(radiusby * 3),
+                                      color = colorby,
+                                      stroke = FALSE, fillOpacity = 0.7,
+                                      label = ~popup_string() %>% lapply(shiny::HTML),
+                                      clusterOptions = cluster_options()
+            ) %>% 
+            leaflet::addLegend(
+              title = stringr::str_to_title(stringr::str_replace_all(color_user, "\\.", " ")),
+              position = 'topright',
+              pal = factpal,
+              values = data_active()[, color_user],
+              layerId = "color_by_legend",
+              group = "legend",
+              na.label = "None",
+              opacity = .8)
+        } else { #if no legend needed...
+          # call the foundational Leaflet map
+          generate_systematic_map() %>%
+            # store the view based on UI
+            setView(
+              lng = input$map_center$lng,
+              lat = input$map_center$lat,
+              zoom = input$map_zoom
+            ) %>%
+            leaflet::addControl(input$map_title_select, 
+                                position = "topleft", 
+                                className="map-title",
+                                layerId = "atlas_title") %>%
+            leaflet::addTiles() %>%
+            leaflet::addCircleMarkers(lat = ~lat_plotted, lng = ~lng_plotted,
+                                      popup = ~paste(popup_string(), atlas_point_links()),
+                                      radius = ~as.numeric(radiusby * 3),
+                                      color = colorby,
+                                      stroke = FALSE, fillOpacity = 0.7,
+                                      label = ~popup_string() %>% lapply(shiny::HTML),
+                                      clusterOptions = cluster_options()
+            )
+        }
       }else{
         if (input$atlas_color_by_select != "") {
           # call the foundational Leaflet map
@@ -980,7 +996,7 @@ shinyServer(
                                       color = colorby,
                                       stroke = FALSE, fillOpacity = 0.7,
                                       label = ~popup_string() %>% lapply(shiny::HTML),
-                                      clusterOptions = eval(cluster_options())
+                                      clusterOptions = cluster_options()
             ) %>% 
             leaflet::addLegend(
               title = stringr::str_to_title(stringr::str_replace_all(color_user, "\\.", " ")),
@@ -1012,10 +1028,10 @@ shinyServer(
                                       color = colorby,
                                       stroke = FALSE, fillOpacity = 0.7,
                                       label = ~popup_string() %>% lapply(shiny::HTML),
-                                      clusterOptions = eval(cluster_options())
+                                      clusterOptions = cluster_options()
             )
-      
-    }}
+          
+        }}
       
     })
     
@@ -1048,7 +1064,7 @@ shinyServer(
       }
     )
     
-      
+    
     outputOptions(output, "cluster_columns", suspendWhenHidden = FALSE)  
-
+    
   })
