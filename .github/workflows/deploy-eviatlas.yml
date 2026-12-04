@@ -83,52 +83,6 @@ jobs:
             any::jsonify
             any::rapidjsonr
             any::sfheaders
-     on:
-  workflow_call:
-    inputs:
-      repository:
-        description: 'The repository to checkout'
-        type: string
-        default: '${{ github.repository }}'
-      ref:
-        description: 'The commit reference to checkout'
-        type: string
-        default: '${{ github.ref }}'
-      working-directory:
-        description: 'The directory the shiny app is located in within your repository'
-        type: string
-        default: './'
-      rsconnect-app-name:
-        description: 'The name of the app to deploy'
-        type: string
-        required: true
-      environment:
-        description: 'The environment to run the workflow'
-        type: string
-        required: true
-      environment-url:
-        description: 'The URL for the environment'
-        type: string
-      rsconnect-account-name:
-        description: 'The account name for publishing'
-        type: string
-        required: true
-      install-package:
-        description: 'Whether or not this git package needs to be installed for the shiny app to work'
-        type: boolean
-        default: false
-      renvironment-contents:
-        description: 'The contents of a .Renvironment file to be stored in the root directory of the shiny app'
-        type: string
-        required: false
-    secrets:
-      rsconnect-account-token:
-        description: 'The token for publishing to ShinyApps.io'
-        required: true
-      rsconnect-account-secret:
-        description: 'The secret for publishing to ShinyApps.io'
-        required: true
-
 name: Deploy
 jobs:
   deploy:
