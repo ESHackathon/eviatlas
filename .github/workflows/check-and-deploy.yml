@@ -22,7 +22,7 @@ jobs:
   deploy-latest:
     needs: pkgdown
     if: (github.event_name == 'push')
-    uses: prisma-flowdiagram/r-workflows/.github/workflows/deploy.yml@v1
+    uses: ./.github/workflows/deploy-eviatlas.yml
     with:
       install-package: true
       rsconnect-account-name: "drmatt"
