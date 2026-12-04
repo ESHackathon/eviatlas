@@ -1,16 +1,18 @@
+name: Deploy
+
 on:
   workflow_call:
     inputs:
       repository:
-        description: 'The repository to checkout'
+        description: 'The repository to check out'
         type: string
         default: '${{ github.repository }}'
       ref:
-        description: 'The commit reference to checkout'
+        description: 'The commit reference to check out'
         type: string
         default: '${{ github.ref }}'
       working-directory:
-        description: 'The directory the shiny app is located in within your repository'
+        description: 'The directory containing the Shiny app'
         type: string
         default: './'
       rsconnect-app-name:
@@ -18,7 +20,7 @@ on:
         type: string
         required: true
       environment:
-        description: 'The environment to run the workflow'
+        description: 'The environment to run the workflow in'
         type: string
         required: true
       environment-url:
@@ -29,26 +31,25 @@ on:
         type: string
         required: true
       install-package:
-        description: 'Whether or not this git package needs to be installed for the shiny app to work'
+        description: 'Whether to install the EviAtlas R package'
         type: boolean
         default: false
       renvironment-contents:
-        description: 'The contents of a .Renvironment file to be stored in the root directory of the shiny app'
+        description: 'Contents of the app’s .Renviron file'
         type: string
         required: false
     secrets:
       rsconnect-account-token:
-        description: 'The token for publishing to ShinyApps.io'
+        description: 'The token for publishing to shinyapps.io'
         required: true
       rsconnect-account-secret:
-        description: 'The secret for publishing to ShinyApps.io'
+        description: 'The secret for publishing to shinyapps.io'
         required: true
 
-name: Deploy
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: 
+    environment:
       name: ${{ inputs.environment }}
       url: https://${{ inputs.rsconnect-account-name }}.shinyapps.io/${{ inputs.rsconnect-app-name }}
     env:
@@ -57,21 +58,26 @@ jobs:
       TOKEN: ${{ secrets.rsconnect-account-token }}
       SECRET: ${{ secrets.rsconnect-account-secret }}
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
     steps:
       - uses: actions/checkout@v6
         with:
-          repository: '${{ inputs.repository }}'
-          ref: '${{ inputs.ref }}'
-      - name: Setup .Renvironment
-        working-directory: ${{ inputs.working-directory }}
+          repository: ${{ inputs.repository }}
+          ref: ${{ inputs.ref }}
+
+      - name: Set up .Renviron
         if: inputs.renvironment-contents
-        run: |
-          cat <<EOF > .Renviron
-          ${{ inputs.renvironment-contents }}
-          EOF
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          RENVIRON_CONTENTS: ${{ inputs.renvironment-contents }}
         shell: bash
+        run: |
+          printf '%s\n' "$RENVIRON_CONTENTS" > .Renviron
+
       - uses: r-lib/actions/setup-r@v2
+
       - uses: r-lib/actions/setup-pandoc@v2
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: |
@@ -83,61 +89,30 @@ jobs:
             any::jsonify
             any::rapidjsonr
             any::sfheaders
-name: Deploy
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    environment: 
-      name: ${{ inputs.environment }}
-      url: https://${{ inputs.rsconnect-account-name }}.shinyapps.io/${{ inputs.rsconnect-app-name }}
-    env:
-      SHINY_ACC_NAME: ${{ inputs.rsconnect-account-name }}
-      SHINY_APP_NAME: ${{ inputs.rsconnect-app-name }}
-      TOKEN: ${{ secrets.rsconnect-account-token }}
-      SECRET: ${{ secrets.rsconnect-account-secret }}
-      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          repository: '${{ inputs.repository }}'
-          ref: '${{ inputs.ref }}'
-      - name: Setup .Renvironment
-        working-directory: ${{ inputs.working-directory }}
-        if: inputs.renvironment-contents
-        run: |
-          cat <<EOF > .Renviron
-          ${{ inputs.renvironment-contents }}
-          EOF
-        shell: bash
-      - uses: r-lib/actions/setup-r@v2
-      - uses: r-lib/actions/setup-pandoc@v2
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          extra-packages: |
-            rsconnect
-            devtools
-            sessioninfo
-            any::cpp11
-            any::geometries
-            any::jsonify
-            any::rapidjsonr
-            any::sfheaders
+
       - name: Install package
         if: inputs.install-package
-        run: |
-          pak::pkg_install("github::${{ inputs.repository }}@${{ inputs.ref }}")
         shell: Rscript {0}
+        run: |
+          sha <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
+          devtools::install_github(
+            "ESHackathon/eviatlas",
+            ref = sha,
+            auth_token = NULL,
+            upgrade = "never",
+            force = TRUE
+          )
+
       - name: Deploy to ShinyApps.io
         working-directory: ${{ inputs.working-directory }}
-        run: |
-          library(rsconnect)
-          setAccountInfo(name = Sys.getenv("SHINY_ACC_NAME", unset = NA), token = Sys.getenv("TOKEN", unset = NA), secret = Sys.getenv("SECRET", unset=NA))
-          deployApp(appName = Sys.getenv("SHINY_APP_NAME", unset = NA), forceUpdate = TRUE)
         shell: Rscript {0}
-      - name: Deploy to ShinyApps.io
-        working-directory: ${{ inputs.working-directory }}
         run: |
-          library(rsconnect)
-          setAccountInfo(name = Sys.getenv("SHINY_ACC_NAME", unset = NA), token = Sys.getenv("TOKEN", unset = NA), secret = Sys.getenv("SECRET", unset=NA))
-          deployApp(appName = Sys.getenv("SHINY_APP_NAME", unset = NA), forceUpdate = TRUE)
-        shell: Rscript {0}
+          rsconnect::setAccountInfo(
+            name = Sys.getenv("SHINY_ACC_NAME", unset = NA),
+            token = Sys.getenv("TOKEN", unset = NA),
+            secret = Sys.getenv("SECRET", unset = NA)
+          )
+          rsconnect::deployApp(
+            appName = Sys.getenv("SHINY_APP_NAME", unset = NA),
+            forceUpdate = TRUE
+          )
